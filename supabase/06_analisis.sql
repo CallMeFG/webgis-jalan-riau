@@ -8,13 +8,13 @@ create table if not exists public.bobot_kriteria (
 );
 
 insert into public.bobot_kriteria (kode, nama, induk, bobot_jurnal, dipakai, catatan) values
-  ('kondisi_jalan',   'Kondisi jalan',        null,              0.454, true,  'Dinilai dari titik lubang & jalan rusak per 100 m'),
+  ('kondisi_jalan',   'Kondisi jalan',        null,              0.454, true,  'Dinilai dari titik lubang jalan per 100 m'),
   ('volume_lalin',    'Volume lalu lintas',   null,              0.255, true,  'Dinilai dari atribut kepadatan'),
   ('tata_guna_lahan', 'Tata guna lahan',      null,              0.158, true,  'Dinilai dari guna lahan dominan di sisi ruas'),
   ('kebijakan',       'Kebijakan',            null,              0.133, false, 'Tidak dipakai: tidak ada data kebijakan per ruas'),
-  ('lubang',          'Lubang',               'kondisi_jalan',   0.558, true,  'Jenis titik "Lubang jalan"'),
-  ('amblas',          'Amblas',               'kondisi_jalan',   0.352, true,  'Digabung dengan retak menjadi "Jalan rusak"'),
-  ('retak',           'Retak',                'kondisi_jalan',   0.090, true,  'Digabung dengan amblas menjadi "Jalan rusak"'),
+  ('lubang',          'Lubang',               'kondisi_jalan',   0.558, true,  'Jenis titik "Lubang jalan" (semua titik kerusakan jalan hasil survey)'),
+  ('amblas',          'Amblas',               'kondisi_jalan',   0.352, false, 'Tidak dipakai: survey tidak membedakan jenis kerusakan, semua titik dicatat "Lubang jalan"'),
+  ('retak',           'Retak',                'kondisi_jalan',   0.090, false, 'Tidak dipakai: survey tidak membedakan jenis kerusakan, semua titik dicatat "Lubang jalan"'),
   ('permukiman',      'Pembangunan & permukiman', 'tata_guna_lahan', 0.409, true, null),
   ('perdagangan',     'Perdagangan',          'tata_guna_lahan', 0.325, true,  null)
 on conflict (kode) do update
@@ -73,42 +73,41 @@ as $$
   ) q;
 $$;
 
+-- Tipe kembalian berubah (kolom jumlah_rusak dihapus), jadi fungsi lama harus di-drop dulu
+drop function if exists public.hitung_kerusakan_segmen(double precision);
+
 create or replace function public.hitung_kerusakan_segmen(radius_m double precision default 15)
 returns table (
   id integer, ruas_kode text, urutan integer, panjang_m numeric,
-  jumlah_lubang integer, jumlah_rusak integer, kerusakan_per_100m numeric,
+  jumlah_lubang integer, kerusakan_per_100m numeric,
   geom extensions.geometry
 )
 language sql stable
 set search_path = public, extensions
 as $$
   with sub as (
-    select max(bobot_jurnal) filter (where kode = 'lubang')                    as w_lubang,
-           sum(bobot_jurnal) filter (where kode in ('amblas', 'retak'))        as w_rusak
+    select max(bobot_jurnal) filter (where kode = 'lubang') as w_lubang
     from public.bobot_kriteria
   ),
   titik_segmen as (
-    select t.jenis, s.id as segmen_id
+    select s.id as segmen_id
     from public.titik_infrastruktur t
     cross join lateral (
       select s.id, s.geom from public.segmen_jalan s
       order by s.geom <-> t.geom
       limit 1
     ) s
-    where t.jenis in ('Lubang jalan', 'Jalan rusak')
+    where t.jenis = 'Lubang jalan'
       and ST_DWithin(t.geom::geography, s.geom::geography, radius_m)
   )
   select s.id, s.ruas_kode, s.urutan, s.panjang_m,
-         count(ts.*) filter (where ts.jenis = 'Lubang jalan')::int as jumlah_lubang,
-         count(ts.*) filter (where ts.jenis = 'Jalan rusak')::int  as jumlah_rusak,
-         round(((count(ts.*) filter (where ts.jenis = 'Lubang jalan') * sub.w_lubang
-               + count(ts.*) filter (where ts.jenis = 'Jalan rusak')  * sub.w_rusak)
-               / s.panjang_m * 100)::numeric, 3)                     as kerusakan_per_100m,
+         count(ts.segmen_id)::int                                                  as jumlah_lubang,
+         round((count(ts.segmen_id) * sub.w_lubang / s.panjang_m * 100)::numeric, 3) as kerusakan_per_100m,
          s.geom
   from public.segmen_jalan s
   cross join sub
   left join titik_segmen ts on ts.segmen_id = s.id
-  group by s.id, s.ruas_kode, s.urutan, s.panjang_m, s.geom, sub.w_lubang, sub.w_rusak;
+  group by s.id, s.ruas_kode, s.urutan, s.panjang_m, s.geom, sub.w_lubang;
 $$;
 
 create or replace function public.kerusakan_segmen(radius_m double precision default 15)
@@ -129,14 +128,14 @@ as $$
   with zona as (
     select ST_Union(ST_Buffer(geom::geography, radius_m)::geometry) as g
     from public.titik_infrastruktur
-    where jenis in ('Lubang jalan', 'Jalan rusak')
+    where jenis = 'Lubang jalan'
   )
   select json_build_object('type', 'FeatureCollection', 'features',
            coalesce(json_agg(ST_AsGeoJSON(q.*, 'geom', 7)::json order by q.jumlah_kerusakan desc, q.kode), '[]'::json))
   from (
     select p.kode, p.nama, p.luas_m2,
            (select count(*) from public.titik_infrastruktur t
-             where t.jenis in ('Lubang jalan', 'Jalan rusak')
+             where t.jenis = 'Lubang jalan'
                and ST_DWithin(t.geom::geography, p.geom::geography, radius_m))::int       as jumlah_kerusakan,
            round(coalesce(ST_Area(ST_Intersection(p.geom, z.g)::geography), 0)::numeric, 1) as luas_terdampak_m2,
            round((100 * coalesce(ST_Area(ST_Intersection(p.geom, z.g)::geography), 0) / p.luas_m2)::numeric) as persen_terdampak,
@@ -172,7 +171,7 @@ as $$
   k as (select * from public.hitung_kerusakan_segmen(15)),
   dasar as (
     select k.id, k.ruas_kode, r.nama as nama_ruas, k.urutan, k.panjang_m,
-           k.jumlah_lubang, k.jumlah_rusak, k.kerusakan_per_100m,
+           k.jumlah_lubang, k.kerusakan_per_100m,
            coalesce(k.kerusakan_per_100m / nullif(max(k.kerusakan_per_100m) over (), 0), 0) as nilai_kondisi,
            case r.kepadatan when 'tinggi' then 1 when 'sedang' then 0.5 else 0 end          as nilai_lalin,
            l.nilai                                                                          as nilai_lahan,
@@ -188,7 +187,7 @@ as $$
   select json_build_object('type', 'FeatureCollection', 'features',
            coalesce(json_agg(ST_AsGeoJSON(q.*, 'geom', 7)::json order by q.skor desc, q.ruas_kode, q.urutan), '[]'::json))
   from (
-    select h.id, h.ruas_kode, h.nama_ruas, h.urutan, h.panjang_m, h.jumlah_lubang, h.jumlah_rusak,
+    select h.id, h.ruas_kode, h.nama_ruas, h.urutan, h.panjang_m, h.jumlah_lubang,
            h.kerusakan_per_100m, round(h.nilai_kondisi, 2) as nilai_kondisi, h.nilai_lalin,
            round(h.nilai_lahan, 2) as nilai_lahan, h.skor, public.kelas_prioritas(h.skor) as kelas, h.geom
     from hasil h
@@ -208,8 +207,7 @@ as $$
     from public.v_bobot_dipakai
   ),
   sub as (
-    select max(bobot_jurnal) filter (where kode = 'lubang')             as w_lubang,
-           sum(bobot_jurnal) filter (where kode in ('amblas', 'retak')) as w_rusak
+    select max(bobot_jurnal) filter (where kode = 'lubang') as w_lubang
     from public.bobot_kriteria
   ),
   lahan as (
@@ -217,14 +215,14 @@ as $$
     from public.bobot_kriteria where induk = 'tata_guna_lahan'
   ),
   k as (
-    select ruas_kode, sum(jumlah_lubang)::int as jumlah_lubang, sum(jumlah_rusak)::int as jumlah_rusak
+    select ruas_kode, sum(jumlah_lubang)::int as jumlah_lubang
     from public.hitung_kerusakan_segmen(15)
     group by ruas_kode
   ),
   dasar as (
     select r.kode, r.nama, r.panjang_m, r.kepadatan, r.guna_lahan, r.drainase,
-           k.jumlah_lubang, k.jumlah_rusak,
-           round(((k.jumlah_lubang * sub.w_lubang + k.jumlah_rusak * sub.w_rusak) / r.panjang_m * 100)::numeric, 3) as kerusakan_per_100m,
+           k.jumlah_lubang,
+           round(((k.jumlah_lubang * sub.w_lubang) / r.panjang_m * 100)::numeric, 3) as kerusakan_per_100m,
            case r.kepadatan when 'tinggi' then 1 when 'sedang' then 0.5 else 0 end as nilai_lalin,
            l.nilai as nilai_lahan,
            r.geom
@@ -242,7 +240,7 @@ as $$
            coalesce(json_agg(ST_AsGeoJSON(q.*, 'geom', 7)::json order by q.skor desc), '[]'::json))
   from (
     select h.kode, h.nama, h.panjang_m, h.kepadatan, h.guna_lahan, h.drainase,
-           h.jumlah_lubang, h.jumlah_rusak, h.kerusakan_per_100m,
+           h.jumlah_lubang, h.kerusakan_per_100m,
            round(h.nilai_kondisi, 2) as nilai_kondisi, h.nilai_lalin, round(h.nilai_lahan, 2) as nilai_lahan,
            round(w.w_kondisi * h.nilai_kondisi + w.w_lalin * h.nilai_lalin + w.w_lahan * h.nilai_lahan, 2) as skor,
            public.kelas_prioritas(round(w.w_kondisi * h.nilai_kondisi + w.w_lalin * h.nilai_lalin + w.w_lahan * h.nilai_lahan, 2)) as kelas,
@@ -264,6 +262,6 @@ grant execute on function public.prioritas_ruas()                          to an
 select * from public.v_bobot_dipakai;
 
 select f->'properties'->>'kode' as ruas, f->'properties'->>'nama' as nama,
-       f->'properties'->>'jumlah_lubang' as lubang, f->'properties'->>'jumlah_rusak' as rusak,
+       f->'properties'->>'jumlah_lubang' as lubang,
        f->'properties'->>'skor' as skor, f->'properties'->>'kelas' as kelas
 from json_array_elements(public.prioritas_ruas()->'features') f;

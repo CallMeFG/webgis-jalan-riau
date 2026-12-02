@@ -26,7 +26,7 @@ import {
 } from './lib/gaya.js';
 
 const format = new GeoJSON({ featureProjection: 'EPSG:3857' });
-const JENIS_KERUSAKAN = ['Lubang jalan', 'Jalan rusak'];
+const JENIS_KERUSAKAN = ['Lubang jalan'];
 
 // ---------------------------------------------------------------
 // 1. Basemap: OSM dan citra satelit Esri
@@ -57,7 +57,7 @@ const segmen = buatLayer('prioritas_segmen', gayaSegmen);
 const gelap = buatLayer('penerangan_ruas', gayaGelap, false);
 const titik = buatLayer('titik_infrastruktur', gayaTitik);
 
-// Heatmap (density) dari titik lubang & jalan rusak; ikut filter jenis
+// Heatmap (density) dari titik lubang jalan; ikut filter jenis
 const heatmap = new HeatmapLayer({
   source: new VectorSource(),
   visible: false,
@@ -179,7 +179,7 @@ const POPUP = {
   pemukiman: (p) =>
     `<strong>${p.kode} · ${p.nama}</strong><table>${baris('Luas', angka(p.luas_m2, 1) + ' m²')}${baris('Ruas terdekat', p.ruas_terdekat)}</table>`,
   prioritas_segmen: (p) =>
-    `<strong>${p.nama_ruas} · segmen ${p.urutan}</strong> ${lencana(p.kelas)}<table>${baris('Panjang', angka(p.panjang_m, 1) + ' m')}${baris('Lubang / rusak', `${p.jumlah_lubang} / ${p.jumlah_rusak}`)}${baris('Kerusakan per 100 m', angka(p.kerusakan_per_100m, 2))}${baris('Nilai kondisi (0,524)', angka(p.nilai_kondisi, 2))}${baris('Nilai lalu lintas (0,294)', angka(p.nilai_lalin, 2))}${baris('Nilai guna lahan (0,182)', angka(p.nilai_lahan, 2))}${baris('<strong>Skor</strong>', `<strong>${angka(p.skor, 2)}</strong>`)}</table>`,
+    `<strong>${p.nama_ruas} · segmen ${p.urutan}</strong> ${lencana(p.kelas)}<table>${baris('Panjang', angka(p.panjang_m, 1) + ' m')}${baris('Lubang jalan', p.jumlah_lubang)}${baris('Kerusakan per 100 m', angka(p.kerusakan_per_100m, 2))}${baris('Nilai kondisi (0,524)', angka(p.nilai_kondisi, 2))}${baris('Nilai lalu lintas (0,294)', angka(p.nilai_lalin, 2))}${baris('Nilai guna lahan (0,182)', angka(p.nilai_lahan, 2))}${baris('<strong>Skor</strong>', `<strong>${angka(p.skor, 2)}</strong>`)}</table>`,
   buffer_lampu: (p) =>
     `<strong>Jangkauan lampu jalan</strong><table>${baris('Jumlah lampu', p.jumlah_lampu)}${baris('Radius', p.radius_m + ' m')}</table>`,
   penerangan_ruas: (p) =>

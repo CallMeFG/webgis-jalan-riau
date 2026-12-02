@@ -38,7 +38,6 @@ document.querySelector('#tabel-prioritas tbody').innerHTML = ruas.map((r, i) => 
     <td><strong>${r.nama}</strong> <span class="text-secondary small">${r.kode}</span></td>
     <td class="text-end">${angka(r.panjang_m, 0)}</td>
     <td class="text-end">${r.jumlah_lubang}</td>
-    <td class="text-end">${r.jumlah_rusak}</td>
     <td class="text-end">${angka(r.kerusakan_per_100m)}</td>
     <td>${r.kepadatan}</td>
     <td>${r.guna_lahan}</td>
@@ -66,14 +65,14 @@ document.getElementById('kesimpulan').innerHTML =
 
 const rekomendasi = [
   `Perbaiki lebih dulu ruas prioritas tinggi: ${daftar(tinggi.map((r) => `${r.nama} (${angka(r.skor)})`))}.`,
-  `Mulai dari segmen dengan skor tertinggi: ${daftar(segTerparah.map((s) => `${s.nama_ruas} segmen ${s.urutan} (${s.jumlah_lubang} lubang, ${s.jumlah_rusak} rusak)`))}.`,
+  `Mulai dari segmen dengan skor tertinggi: ${daftar(segTerparah.map((s) => `${s.nama_ruas} segmen ${s.urutan} (${s.jumlah_lubang} lubang jalan)`))}.`,
 ];
 if (tanpaLampu.length) rekomendasi.push(`Tambah lampu jalan di ${daftar(tanpaLampu.map((p) => `${p.nama} (${angka(p.panjang_gelap_m, 0)} m tanpa penerangan)`))}.`);
 if (kenaBesar.length) rekomendasi.push(`Perhatikan akses pemukiman ${daftar(kenaBesar.map((p) => p.nama))} (lebih dari 50% luas berada dekat kerusakan).`);
 document.getElementById('rekomendasi').innerHTML = rekomendasi.map((r) => `<li>${r}</li>`).join('');
 
 const CARA_NILAI = {
-  kondisi_jalan: '(lubang × 0,558 + jalan rusak × 0,442) per 100 m, dibagi nilai terbesar',
+  kondisi_jalan: '(jumlah lubang jalan × 0,558) per 100 m, dibagi nilai terbesar',
   volume_lalin: 'Kepadatan rendah 0 · sedang 0,5 · tinggi 1',
   tata_guna_lahan: 'Permukiman 1,00 · perdagangan 0,79',
 };

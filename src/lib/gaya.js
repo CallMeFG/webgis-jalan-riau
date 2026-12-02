@@ -1,14 +1,13 @@
 import { Circle, Fill, Icon, Stroke, Style, Text } from 'ol/style.js';
 
 export const FILTER = {
-  jenis: new Set(['Lubang jalan', 'Jalan rusak', 'Lampu jalan', 'Halte', 'Rambu']),
+  jenis: new Set(['Lubang jalan', 'Lampu jalan', 'Halte', 'Rambu']),
   kondisi: 'semua',
   kelas: 'semua',
 };
 
 export const IKON = {
   'Lubang jalan': 'icon/lubang.svg',
-  'Jalan rusak': 'icon/rusak.svg',
   'Lampu jalan': 'icon/lampu.svg',
   'Halte': 'icon/halte.svg',
   'Rambu': 'icon/rambu.svg',

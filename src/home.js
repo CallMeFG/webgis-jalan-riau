@@ -12,7 +12,6 @@ const hitungJenis = (jenis) => titik.features.filter((f) => f.properties.jenis =
 
 const stat = {
   lubang: hitungJenis('Lubang jalan'),
-  rusak: hitungJenis('Jalan rusak'),
   ruas: ruas.features.length,
   pemukiman: pemukiman.features.length,
 };

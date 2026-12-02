@@ -22,7 +22,7 @@ Kriteria **kebijakan** tidak dipakai karena tidak ada data kebijakan per ruas. T
 
 | Kriteria | Bobot dipakai | Data dari survey | Cara memberi nilai (0–1) |
 |---|---|---|---|
-| Kondisi jalan | **0,524** | Titik lubang & jalan rusak per ruas | Kerusakan berbobot per 100 m = (lubang × 0,558 + jalan rusak × 0,442) / panjang × 100, lalu dibagi nilai terbesar. Jalan rusak = gabungan sub-kriteria amblas + retak (0,352 + 0,090) |
+| Kondisi jalan | **0,524** | Titik lubang jalan per ruas | Kerusakan berbobot per 100 m = (lubang jalan × 0,558) / panjang × 100, lalu dibagi nilai terbesar. Sub-kriteria amblas (0,352) dan retak (0,090) tidak dipakai karena survey tidak membedakan jenis kerusakan |
 | Volume lalu lintas | **0,294** | Atribut `kepadatan` | rendah 0 · sedang 0,5 · tinggi 1 |
 | Tata guna lahan | **0,182** | Guna lahan dominan di sisi ruas | permukiman 1,00 (0,409/0,409) · perdagangan 0,79 (0,325/0,409) |
 
@@ -31,19 +31,19 @@ Kelas: **Tinggi** ≥ 0,66 · **Sedang** 0,33 – < 0,66 · **Rendah** < 0,33.
 
 Guna lahan per ruas (perlu dikonfirmasi kelompok): L01 Jl. Riau = perdagangan (ruko); L02–L06 = permukiman.
 
-## Hasil sementara (data 19 Nov 2026)
+## Hasil sementara (data survey Oktober 2026, jenis titik digabung 2 Des 2026)
 
-| Ruas | Lubang | Jalan rusak | Kerusakan /100 m | Kepadatan | Guna lahan | Skor | Kelas |
-|---|---|---|---|---|---|---|---|
-| L01 Jl. Riau | 9 | 7 | 0,66 | tinggi | perdagangan | 0,96 | Tinggi |
-| L02 Gg. Darul Akbar | 3 | 0 | 0,64 | sedang | permukiman | 0,84 | Tinggi |
-| L04 Gg. Sepakat | 0 | 3 | 0,50 | sedang | permukiman | 0,73 | Tinggi |
-| L03 Jl. Mutiara | 0 | 0 | 0,00 | tinggi | permukiman | 0,48 | Sedang |
-| L06 Jl. Haji Guru | 3 | 0 | 0,17 | sedang | permukiman | 0,47 | Sedang |
-| L05 Gg. Geliga | 0 | 0 | 0,00 | rendah | permukiman | 0,18 | Rendah |
+| Ruas | Lubang jalan | Kerusakan /100 m | Kepadatan | Guna lahan | Skor | Kelas |
+|---|---|---|---|---|---|---|
+| L01 Jl. Riau | 16 | 0,72 | tinggi | perdagangan | 0,96 | Tinggi |
+| L02 Gg. Darul Akbar | 3 | 0,64 | sedang | permukiman | 0,79 | Tinggi |
+| L04 Gg. Sepakat | 3 | 0,63 | sedang | permukiman | 0,78 | Tinggi |
+| L03 Jl. Mutiara | 0 | 0,00 | tinggi | permukiman | 0,48 | Sedang |
+| L06 Jl. Haji Guru | 3 | 0,17 | sedang | permukiman | 0,45 | Sedang |
+| L05 Gg. Geliga | 0 | 0,00 | rendah | permukiman | 0,18 | Rendah |
 
 ## Analisis pendukung (tidak masuk skor)
 
 Penerangan dan drainase tidak ada di jurnal, jadi tidak ikut skor. Keduanya tetap disajikan sebagai analisis terpisah:
 - **Buffer lampu jalan** (radius 25 m): persen panjang ruas di luar jangkauan lampu → rekomendasi penambahan lampu.
-- **Drainase**: ditampilkan di popup ruas dan dibahas di BAB 4 sebagai penyebab kerusakan (2 titik jalan rusak tercatat akibat drainase).
+- **Drainase**: ditampilkan di popup ruas dan dibahas di BAB 4 sebagai penyebab kerusakan (2 titik lubang jalan tercatat akibat drainase).
