@@ -1,6 +1,4 @@
-/* ===============================================================
-   Gaya umum WebGIS Jalan Riau
-   =============================================================== */
+/* Gaya umum WebGIS Jalan Riau*/
 :root {
   --ink: #1B1F24;
   --latar: #F5F6F4;
@@ -19,7 +17,7 @@ body { background: var(--latar); color: var(--ink); }
 .kartu { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 20px; }
 .kartu .angka { font-size: 2rem; font-weight: 700; }
 
-/* ---------- Halaman peta ---------- */
+/* Halaman peta */
 .halaman-peta { height: 100vh; display: flex; flex-direction: column; }
 /* Tiga kolom: panel kiri (kontrol) · peta · panel kanan (informasi).
    Tiap panel bergulir sendiri, peta mengisi sisa layar. */
@@ -42,7 +40,7 @@ body { background: var(--latar); color: var(--ink); }
 .legenda-item img { width: 20px; height: 20px; }
 .legenda-garis { width: 26px; height: 6px; border-radius: 3px; display: inline-block; }
 
-/* ---------- Popup (dari modul P10/P12) ---------- */
+/* Popup  */
 .ol-popup {
   position: absolute; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.2);
   padding: 14px; border-radius: 10px; bottom: 12px; left: -50px; min-width: 260px; max-width: 300px;
@@ -57,14 +55,14 @@ body { background: var(--latar); color: var(--ink); }
 .ol-popup table { font-size: .85rem; margin: 0; }
 .ol-popup td { padding: 2px 6px 2px 0; vertical-align: top; }
 
-/* ---------- Tambahan panel peta ---------- */
+/* Tambahan panel peta */
 .judul-panel { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4B5563; margin-bottom: 6px; }
 .legenda-kotak { width: 22px; height: 14px; border: 1.5px solid transparent; border-radius: 3px; display: inline-block; }
 .panel .table { font-size: .8rem; }
 .panel .table td, .panel .table th { padding: 2px 4px; }
 .ol-popup .badge { vertical-align: middle; }
 
-/* ---------- Halaman Hasil Analisis ---------- */
+/* Halaman Hasil Analisis */
 .bar-skor { height: 8px; border-radius: 4px; background: var(--garis); min-width: 90px; }
 .bar-skor > span { display: block; height: 100%; border-radius: 4px; }
 .kartu-kelas { border-left: 6px solid; }

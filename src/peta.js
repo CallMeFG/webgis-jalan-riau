@@ -28,9 +28,7 @@ import {
 const format = new GeoJSON({ featureProjection: 'EPSG:3857' });
 const JENIS_KERUSAKAN = ['Lubang jalan'];
 
-// ---------------------------------------------------------------
 // 1. Basemap: OSM dan citra satelit Esri
-// ---------------------------------------------------------------
 const osm = new TileLayer({ source: new OSM(), properties: { basemap: 'osm' } });
 const satelit = new TileLayer({
   visible: false,
@@ -42,9 +40,7 @@ const satelit = new TileLayer({
   }),
 });
 
-// ---------------------------------------------------------------
 // 2. Layer data (urutan bawah → atas)
-// ---------------------------------------------------------------
 function buatLayer(nama, style, visible = true) {
   return new VectorLayer({ source: new VectorSource(), style, visible, properties: { nama } });
 }
@@ -69,9 +65,7 @@ const heatmap = new HeatmapLayer({
 // Layer khusus highlight saat hover
 const sorot = new VectorLayer({ source: new VectorSource(), style: gayaSorot });
 
-// ---------------------------------------------------------------
 // 3. Popup (Overlay)
-// ---------------------------------------------------------------
 const container = document.getElementById('popup');
 const contentElement = document.getElementById('popup-content');
 const closer = document.getElementById('popup-closer');
@@ -84,9 +78,7 @@ closer.onclick = function () {
   return false;
 };
 
-// ---------------------------------------------------------------
 // 4. Map dan View (tengah kawasan Jalan Riau)
-// ---------------------------------------------------------------
 const map = new Map({
   target: 'map',
   layers: [osm, satelit, pemukiman, terdampak, bufferLampu, ruas, segmen, gelap, heatmap, titik, sorot],
@@ -104,9 +96,7 @@ document.querySelectorAll('input[name="basemap"]').forEach((rb) => {
   });
 });
 
-// ---------------------------------------------------------------
 // 5. Isi layer dari sumber data (Supabase atau file statis)
-// ---------------------------------------------------------------
 function isiLayer(layer, fc) {
   layer.getSource().clear();
   layer.getSource().addFeatures(format.readFeatures(fc));
@@ -162,9 +152,7 @@ if (pakaiSupabase()) {
   badge.textContent = 'Data: file statis';
 }
 
-// ---------------------------------------------------------------
 // 6. Isi popup per layer
-// ---------------------------------------------------------------
 const baris = (label, nilai) => (nilai === null || nilai === undefined || nilai === '' ? '' : `<tr><td class="text-secondary">${label}</td><td>${nilai}</td></tr>`);
 const tanggal = (iso) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 const angka = (n, d = 0) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d });
@@ -204,9 +192,7 @@ map.on('singleclick', function (evt) {
   overlay.setPosition(evt.coordinate);
 });
 
-// ---------------------------------------------------------------
 // 7. Highlight saat kursor di atas fitur
-// ---------------------------------------------------------------
 let terakhir = null;
 map.on('pointermove', function (evt) {
   if (evt.dragging) return;
@@ -222,9 +208,7 @@ map.on('pointermove', function (evt) {
   if (fitur) sorot.getSource().addFeature(fitur);
 });
 
-// ---------------------------------------------------------------
-// 8. Checkbox visibilitas layer (pola modul P12)
-// ---------------------------------------------------------------
+// 8. Checkbox visibilitas layer
 const DAFTAR_LAYER = {
   'lyr-titik': titik, 'lyr-ruas': ruas, 'lyr-pemukiman': pemukiman, 'lyr-segmen': segmen,
   'lyr-buffer': bufferLampu, 'lyr-gelap': gelap, 'lyr-terdampak': terdampak, 'lyr-heatmap': heatmap,
@@ -241,9 +225,7 @@ function nyalakan(id) {
   DAFTAR_LAYER[id].setVisible(true);
 }
 
-// ---------------------------------------------------------------
 // 9. Filter: checkbox jenis titik (dengan jumlah) + list box
-// ---------------------------------------------------------------
 const jumlahJenis = {};
 titik.getSource().getFeatures().forEach((f) => {
   jumlahJenis[f.get('jenis')] = (jumlahJenis[f.get('jenis')] || 0) + 1;
@@ -295,9 +277,7 @@ document.getElementById('filter-kelas').addEventListener('change', (e) => {
 });
 perbaruiInfoFilter();
 
-// ---------------------------------------------------------------
 // 10. Ringkasan hasil analisis di panel
-// ---------------------------------------------------------------
 function perbaruiRingkasan() {
   const jumlahKelas = { Tinggi: 0, Sedang: 0, Rendah: 0 };
   segmen.getSource().getFeatures().forEach((f) => jumlahKelas[f.get('kelas')]++);
@@ -316,9 +296,7 @@ function perbaruiRingkasan() {
 }
 perbaruiRingkasan();
 
-// ---------------------------------------------------------------
 // 11. Slider radius: panggil ulang fungsi analisis di Supabase
-// ---------------------------------------------------------------
 const sliderLampu = document.getElementById('radius-lampu');
 const sliderDampak = document.getElementById('radius-dampak');
 const infoSlider = document.getElementById('info-slider');
@@ -350,9 +328,7 @@ sliderDampak.addEventListener('change', async () => {
   perbaruiRingkasan();
 });
 
-// ---------------------------------------------------------------
 // 12. Legenda
-// ---------------------------------------------------------------
 const itemGaris = (warna, teks, tinggi = 6, extra = '') => `<div class="legenda-item"><span class="legenda-garis" style="background:${warna};height:${tinggi}px;${extra}"></span>${teks}</div>`;
 const itemKotak = (warna, teks, garis = 'transparent') => `<div class="legenda-item"><span class="legenda-kotak" style="background:${warna};border-color:${garis}"></span>${teks}</div>`;
 
@@ -373,9 +349,7 @@ document.getElementById('legenda').innerHTML = `
   <div class="fw-semibold mt-2 mb-1">Heatmap</div>
   ${itemGaris('linear-gradient(90deg,#00f,#0ff,#0f0,#ff0,#f00)', 'Kepadatan kerusakan rendah → tinggi', 8)}`;
 
-// ---------------------------------------------------------------
 // 13. Tombol di peta: kembali fokus ke area survey & buka panel info
-// ---------------------------------------------------------------
 function buatTombol(simbol, judul, kelas, aksi) {
   const tombol = document.createElement('button');
   tombol.type = 'button';
