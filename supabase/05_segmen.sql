@@ -1,10 +1,3 @@
--- ===============================================================
--- 05_segmen.sql — Langkah 12: pecah ruas jalan menjadi segmen ±50 m
--- Setiap ruas dibagi rata menjadi n bagian, n = pembulatan ke atas
--- dari panjang/50, sehingga tiap segmen panjangnya ≤ 50 m.
--- Aman dijalankan ulang (segmen lama dihapus dulu).
--- ===============================================================
-
 delete from public.segmen_jalan;
 
 insert into public.segmen_jalan (ruas_kode, urutan, panjang_m, geom)
@@ -22,7 +15,6 @@ cross join lateral (
   select extensions.ST_LineSubstring(r.geom, s.i::float8 / k.n, (s.i + 1)::float8 / k.n) as seg
 ) x;
 
--- Fungsi RPC untuk menampilkan segmen di peta
 create or replace function public.get_segmen_jalan()
 returns json
 language sql
@@ -38,7 +30,6 @@ $$;
 
 grant execute on function public.get_segmen_jalan() to anon, authenticated;
 
--- Cek jumlah dan panjang segmen per ruas
 select ruas_kode,
        count(*)              as jumlah_segmen,
        min(panjang_m)        as terpendek_m,

@@ -1,6 +1,3 @@
-// ===============================================================
-// Halaman Home — angka statistik diambil dari data
-// ===============================================================
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style.css';
 import { ambilLayer } from './lib/data.js';

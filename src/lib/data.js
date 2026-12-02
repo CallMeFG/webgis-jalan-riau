@@ -1,27 +1,46 @@
-// ===============================================================
-// Sumber data layer.
-// - mode "static"  : baca file GeoJSON di public/data (cadangan demo)
-// - mode "supabase": panggil fungsi SQL (RPC) di Supabase (langkah 10)
-// Halaman lain cukup memanggil ambilLayer('titik_infrastruktur'), dst.
-// ===============================================================
 import { supabase } from './supabase.js';
 
-const MODE = import.meta.env.VITE_DATA_MODE || 'static';
+export const MODE = import.meta.env.VITE_DATA_MODE || 'static';
 
-// Nama layer -> nama fungsi RPC di Supabase (dibuat di langkah 10)
-const RPC = {
+export const status = { supabase: 0, statis: 0 };
+export const pakaiSupabase = () => MODE === 'supabase' && supabase !== null && status.statis === 0;
+
+const RPC_LAYER = {
   titik_infrastruktur: 'get_titik_infrastruktur',
   ruas_jalan: 'get_ruas_jalan',
   pemukiman: 'get_pemukiman',
-  segmen_jalan: 'get_segmen_jalan', // langkah 12 (file statis menyusul di langkah 27)
+  segmen_jalan: 'get_segmen_jalan',
 };
 
-export async function ambilLayer(nama) {
-  if (MODE === 'supabase' && supabase) {
-    const { data, error } = await supabase.rpc(RPC[nama]);
-    if (!error && data) return data; // fungsi RPC mengembalikan FeatureCollection
-    console.warn(`Supabase gagal untuk ${nama}, pakai data statis.`, error);
+async function panggilRpc(fungsi, parameter = {}) {
+  if (MODE !== 'supabase' || !supabase) return null;
+  const { data, error } = await supabase.rpc(fungsi, parameter);
+  if (error || !data) {
+    console.warn(`Supabase gagal (${fungsi}), pakai data statis.`, error);
+    return null;
   }
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${nama}.geojson`);
+  status.supabase++;
+  return data;
+}
+
+async function bacaStatis(path) {
+  status.statis++;
+  const res = await fetch(`${import.meta.env.BASE_URL}${path}`);
   return res.json();
+}
+
+export async function ambilLayer(nama) {
+  return (await panggilRpc(RPC_LAYER[nama])) ?? bacaStatis(`data/${nama}.geojson`);
+}
+
+export async function ambilAnalisis(nama, parameter = {}) {
+  return (await panggilRpc(nama, parameter)) ?? bacaStatis(`data/analisis/${nama}.geojson`);
+}
+
+export async function ambilBobot() {
+  if (MODE === 'supabase' && supabase) {
+    const { data, error } = await supabase.from('v_bobot_dipakai').select('*');
+    if (!error && data) return data;
+  }
+  return bacaStatis('data/analisis/bobot.json');
 }

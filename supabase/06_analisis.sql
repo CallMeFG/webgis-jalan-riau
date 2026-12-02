@@ -1,21 +1,7 @@
--- ===============================================================
--- 06_analisis.sql — Langkah 19–22: fungsi analisis spasial
---   19. buffer_lampu / penerangan_ruas    (buffer)
---   20. kerusakan_segmen                  (spatial query)
---   21. pemukiman_terdampak               (buffer + overlay intersect)
---   22. prioritas_segmen / prioritas_ruas (weighted scoring)
--- Bobot: Saleh, Majid & Firdasari (2013), Jurnal Transportasi 13(2): 75–84
--- Jalankan setelah 01–05. Aman dijalankan ulang.
--- ===============================================================
-
-
--- ---------------------------------------------------------------
--- 0. Tabel bobot kriteria (dari jurnal) — dasar perhitungan skor
--- ---------------------------------------------------------------
 create table if not exists public.bobot_kriteria (
   kode          text primary key,
   nama          text not null,
-  induk         text,                 -- null = kriteria utama; isi = sub-kriteria dari kriteria itu
+  induk         text,
   bobot_jurnal  numeric(5,3) not null,
   dipakai       boolean not null default true,
   catatan       text
@@ -39,7 +25,6 @@ alter table public.bobot_kriteria enable row level security;
 drop policy if exists "baca publik" on public.bobot_kriteria;
 create policy "baca publik" on public.bobot_kriteria for select to anon, authenticated using (true);
 
--- Bobot kriteria utama setelah "kebijakan" dibuang dan dinormalisasi ulang (total = 1)
 create or replace view public.v_bobot_dipakai
 with (security_invoker = true) as
 select kode, nama, bobot_jurnal,
@@ -47,11 +32,6 @@ select kode, nama, bobot_jurnal,
 from public.bobot_kriteria
 where induk is null and dipakai;
 
-
--- ---------------------------------------------------------------
--- 19. Buffer lampu jalan
--- ---------------------------------------------------------------
--- Area jangkauan semua lampu (satu polygon gabungan)
 create or replace function public.buffer_lampu(radius_m double precision default 25)
 returns json
 language sql stable
@@ -69,7 +49,6 @@ as $$
   where q.geom is not null;
 $$;
 
--- Bagian tiap ruas yang TIDAK terjangkau lampu (geometri = ruas yang gelap)
 create or replace function public.penerangan_ruas(radius_m double precision default 25)
 returns json
 language sql stable
@@ -94,12 +73,6 @@ as $$
   ) q;
 $$;
 
-
--- ---------------------------------------------------------------
--- 20. Kerusakan per segmen (spatial query)
--- Tiap titik lubang/jalan rusak masuk ke SATU segmen terdekat
--- yang jaraknya <= radius_m, supaya tidak terhitung dua kali.
--- ---------------------------------------------------------------
 create or replace function public.hitung_kerusakan_segmen(radius_m double precision default 15)
 returns table (
   id integer, ruas_kode text, urutan integer, panjang_m numeric,
@@ -148,10 +121,6 @@ as $$
   from public.hitung_kerusakan_segmen(radius_m) k;
 $$;
 
-
--- ---------------------------------------------------------------
--- 21. Pemukiman terdampak (buffer kerusakan ∩ pemukiman)
--- ---------------------------------------------------------------
 create or replace function public.pemukiman_terdampak(radius_m double precision default 50)
 returns json
 language sql stable
@@ -178,15 +147,6 @@ as $$
   ) q;
 $$;
 
-
--- ---------------------------------------------------------------
--- 22. Skor prioritas (weighted scoring)
--- skor = w_kondisi × nilai_kondisi + w_lalin × nilai_lalin + w_lahan × nilai_lahan
---   nilai_kondisi = kerusakan per 100 m ÷ nilai terbesar
---   nilai_lalin   = rendah 0 · sedang 0,5 · tinggi 1
---   nilai_lahan   = sub-bobot guna lahan ÷ sub-bobot permukiman
--- Kelas: Tinggi ≥ 0,66 · Sedang ≥ 0,33 · Rendah < 0,33
--- ---------------------------------------------------------------
 create or replace function public.kelas_prioritas(skor numeric)
 returns text
 language sql immutable
@@ -194,7 +154,6 @@ as $$
   select case when skor >= 0.66 then 'Tinggi' when skor >= 0.33 then 'Sedang' else 'Rendah' end;
 $$;
 
--- Per segmen (untuk peta)
 create or replace function public.prioritas_segmen(filter_kelas text default null)
 returns json
 language sql stable
@@ -237,7 +196,6 @@ as $$
   where filter_kelas is null or q.kelas = filter_kelas;
 $$;
 
--- Per ruas (untuk tabel di halaman Hasil Analisis)
 create or replace function public.prioritas_ruas()
 returns json
 language sql stable
@@ -293,10 +251,6 @@ as $$
   ) q;
 $$;
 
-
--- ---------------------------------------------------------------
--- Izin panggil untuk website (anon)
--- ---------------------------------------------------------------
 grant select on public.v_bobot_dipakai to anon, authenticated;
 grant execute on function public.buffer_lampu(double precision)            to anon, authenticated;
 grant execute on function public.penerangan_ruas(double precision)         to anon, authenticated;
@@ -307,10 +261,6 @@ grant execute on function public.kelas_prioritas(numeric)                  to an
 grant execute on function public.prioritas_segmen(text)                    to anon, authenticated;
 grant execute on function public.prioritas_ruas()                          to anon, authenticated;
 
-
--- ---------------------------------------------------------------
--- Cek hasil
--- ---------------------------------------------------------------
 select * from public.v_bobot_dipakai;
 
 select f->'properties'->>'kode' as ruas, f->'properties'->>'nama' as nama,

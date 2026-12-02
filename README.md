@@ -34,7 +34,8 @@ webgis-jalan-riau/
 │  ├─ lib/gaya.js                         simbol & warna layer
 │  └─ style.css
 ├─ public/
-│  ├─ data/      titik_infrastruktur, ruas_jalan, pemukiman (.geojson)
+│  ├─ data/      titik_infrastruktur, ruas_jalan, pemukiman, segmen_jalan (.geojson)
+│  │  └─ analisis/  hasil analisis radius bawaan (cadangan bila Supabase gagal)
 │  ├─ foto/      foto survey, nama = kode titik (P01.jpg ...)
 │  └─ icon/      ikon titik per jenis (.svg)
 ├─ supabase/     SQL tabel & fungsi analisis (langkah 10–22)
@@ -43,6 +44,10 @@ webgis-jalan-riau/
    ├─ kamus-data.md      kamus data (BAB 3)
    └─ bobot-analisis.md  bobot dari Saleh dkk. (2013)
 ```
+
+## Catatan Supabase (paket gratis)
+
+Project Supabase gratis otomatis **dijeda (paused)** bila tidak dipakai ±7 hari. Kalau badge di peta kuning "Data: file statis", buka dashboard Supabase → project `webgis-jalan-riau` → **Restore project**, tunggu sampai aktif, lalu muat ulang website. Buka website minimal sekali beberapa hari sebelum presentasi.
 
 ## Teknologi
 

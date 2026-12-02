@@ -1,7 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Tiga halaman: Home, Peta, Hasil Analisis
 export default defineConfig({
   build: {
     rollupOptions: {

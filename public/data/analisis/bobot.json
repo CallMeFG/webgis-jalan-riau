@@ -1,0 +1,20 @@
+[
+ {
+  "kode": "kondisi_jalan",
+  "nama": "Kondisi jalan",
+  "bobot_jurnal": 0.454,
+  "bobot_dipakai": 0.524
+ },
+ {
+  "kode": "volume_lalin",
+  "nama": "Volume lalu lintas",
+  "bobot_jurnal": 0.255,
+  "bobot_dipakai": 0.294
+ },
+ {
+  "kode": "tata_guna_lahan",
+  "nama": "Tata guna lahan",
+  "bobot_jurnal": 0.158,
+  "bobot_dipakai": 0.182
+ }
+]
