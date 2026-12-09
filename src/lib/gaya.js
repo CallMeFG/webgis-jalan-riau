@@ -2,8 +2,7 @@ import { Circle, Fill, Icon, Stroke, Style, Text } from 'ol/style.js';
 
 export const FILTER = {
   jenis: new Set(['Lubang jalan', 'Lampu jalan', 'Halte', 'Rambu']),
-  kondisi: 'semua',
-  kelas: 'semua',
+  tampilan: 'prioritas', // prioritas | penerangan | dampak | heatmap
 };
 
 export const IKON = {
@@ -25,26 +24,20 @@ export function gayaTitik(feature) {
   return cacheIkon[jenis];
 }
 
-export const WARNA_KONDISI = { rusak: '#B42318', sedang: '#E8A33D', bagus: '#2E7D5B' };
-export const TEBAL_KEPADATAN = { rendah: 3, sedang: 5, tinggi: 8 };
-
-export function gayaRuas(feature) {
-  if (FILTER.kondisi !== 'semua' && feature.get('kondisi') !== FILTER.kondisi) return null;
-  const tebal = TEBAL_KEPADATAN[feature.get('kepadatan')] || 4;
-  return [
-    new Style({ stroke: new Stroke({ color: '#ffffff', width: tebal + 3 }) }),
-    new Style({ stroke: new Stroke({ color: WARNA_KONDISI[feature.get('kondisi')] || '#666666', width: tebal }) }),
-  ];
-}
-
 export const WARNA_KELAS = { Tinggi: '#B42318', Sedang: '#E8A33D', Rendah: '#2E7D5B' };
 
-export function gayaSegmen(feature) {
-  const kelas = feature.get('kelas');
-  if (FILTER.kelas !== 'semua' && kelas !== FILTER.kelas) return null;
+// Ruas jalan diwarnai langsung menurut kelas prioritasnya (tanpa segmen)
+export function gayaRuas(feature) {
+  // Di tampilan analisis lain, ruas dibuat abu-abu agar tidak bentrok dengan warna analisis
+  if (FILTER.tampilan !== 'prioritas') {
+    return [
+      new Style({ stroke: new Stroke({ color: '#ffffff', width: 7, lineCap: 'round' }) }),
+      new Style({ stroke: new Stroke({ color: '#6B7280', width: 3.5, lineCap: 'round' }) }),
+    ];
+  }
   return [
-    new Style({ stroke: new Stroke({ color: '#ffffff', width: 9 }) }),
-    new Style({ stroke: new Stroke({ color: WARNA_KELAS[kelas] || '#666666', width: 6 }) }),
+    new Style({ stroke: new Stroke({ color: '#ffffff', width: 10, lineCap: 'round' }) }),
+    new Style({ stroke: new Stroke({ color: WARNA_KELAS[feature.get('kelas')] || '#666666', width: 6, lineCap: 'round' }) }),
   ];
 }
 
@@ -89,10 +82,16 @@ export const gayaGelap = new Style({
 
 const SOROT = {
   Point: new Style({ image: new Circle({ radius: 16, stroke: new Stroke({ color: '#0EA5E9', width: 3 }) }) }),
-  LineString: new Style({ stroke: new Stroke({ color: 'rgba(14, 165, 233, 0.6)', width: 12 }) }),
+  LineString: new Style({ stroke: new Stroke({ color: 'rgba(27, 31, 36, 0.35)', width: 15, lineCap: 'round' }) }),
   Polygon: new Style({ stroke: new Stroke({ color: '#0EA5E9', width: 3 }), fill: new Fill({ color: 'rgba(14, 165, 233, 0.15)' }) }),
 };
 export function gayaSorot(feature) {
   const tipe = feature.getGeometry().getType().replace('Multi', '');
   return SOROT[tipe];
 }
+
+// Ruas yang sedang dipilih (dari daftar ruas atau klik peta)
+export const gayaTerpilih = [
+  new Style({ stroke: new Stroke({ color: 'rgba(14, 165, 233, 0.35)', width: 20, lineCap: 'round' }) }),
+  new Style({ stroke: new Stroke({ color: '#0EA5E9', width: 12, lineCap: 'round' }) }),
+];

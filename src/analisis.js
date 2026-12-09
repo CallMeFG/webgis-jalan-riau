@@ -1,16 +1,19 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style.css';
-import { ambilAnalisis, ambilBobot, pakaiSupabase } from './lib/data.js';
+import { ambilAnalisis, ambilLayer, ambilBobot, pakaiSupabase } from './lib/data.js';
+import { jarakLubangTerdekat } from './lib/jarak.js';
 import { WARNA_KELAS } from './lib/gaya.js';
 
 const props = (fc) => fc.features.map((f) => f.properties);
-const [ruas, segmen, terdampak, penerangan, bobot] = await Promise.all([
+const [ruas, fcTerdampak, penerangan, bobot, fcTitik] = await Promise.all([
   ambilAnalisis('prioritas_ruas').then(props),
-  ambilAnalisis('prioritas_segmen').then(props),
-  ambilAnalisis('pemukiman_terdampak', { radius_m: 50 }).then(props),
+  ambilAnalisis('pemukiman_terdampak', { radius_m: 50 }),
   ambilAnalisis('penerangan_ruas', { radius_m: 25 }).then(props),
   ambilBobot(),
+  ambilLayer('titik_infrastruktur'),
 ]);
+const terdampak = props(fcTerdampak);
+const jarak = jarakLubangTerdekat(fcTerdampak, fcTitik);
 
 const badge = document.getElementById('badge-sumber');
 badge.className = pakaiSupabase() ? 'badge text-bg-success' : 'badge text-bg-warning';
@@ -23,19 +26,17 @@ const daftar = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).jo
 const KELAS = ['Tinggi', 'Sedang', 'Rendah'];
 document.getElementById('kartu-kelas').innerHTML = KELAS.map((k) => {
   const r = ruas.filter((x) => x.kelas === k);
-  const s = segmen.filter((x) => x.kelas === k).length;
   return `<div class="col-md-4"><div class="kartu kartu-kelas h-100" style="border-left-color:${WARNA_KELAS[k]}">
     <div class="small text-secondary">Prioritas ${k}</div>
     <div class="angka">${r.length} ruas</div>
     <div class="small">${r.map((x) => x.nama).join(', ') || '–'}</div>
-    <div class="small text-secondary mt-1">${s} dari ${segmen.length} segmen 50 m</div>
   </div></div>`;
 }).join('');
 
 document.querySelector('#tabel-prioritas tbody').innerHTML = ruas.map((r, i) => `
   <tr>
     <td>${i + 1}</td>
-    <td><strong>${r.nama}</strong> <span class="text-secondary small">${r.kode}</span></td>
+    <td><a class="fw-bold text-decoration-none" href="peta.html?ruas=${r.kode}" title="Lihat ${r.nama} di peta">${r.nama}</a> <span class="text-secondary small">${r.kode}</span></td>
     <td class="text-end">${angka(r.panjang_m, 0)}</td>
     <td class="text-end">${r.jumlah_lubang}</td>
     <td class="text-end">${angka(r.kerusakan_per_100m)}</td>
@@ -46,15 +47,24 @@ document.querySelector('#tabel-prioritas tbody').innerHTML = ruas.map((r, i) => 
   </tr>`).join('');
 
 const kena = terdampak.filter((p) => p.jumlah_kerusakan > 0).sort((a, b) => b.persen_terdampak - a.persen_terdampak);
-document.querySelector('#tabel-terdampak tbody').innerHTML = kena.map((p) => `
-  <tr><td>${p.nama}</td><td class="text-end">${p.jumlah_kerusakan}</td><td class="text-end">${p.persen_terdampak}%</td></tr>`).join('');
+const urutPemukiman = [...terdampak].sort((a, b) => b.persen_terdampak - a.persen_terdampak || (jarak[a.kode] ?? 1e9) - (jarak[b.kode] ?? 1e9));
+document.querySelector('#tabel-terdampak tbody').innerHTML = urutPemukiman.map((p) => `
+  <tr>
+    <td>${p.nama}</td>
+    <td class="text-end">${p.jumlah_kerusakan}</td>
+    <td class="text-end">${p.persen_terdampak}%</td>
+    <td class="text-end">${jarak[p.kode] == null ? '–' : angka(jarak[p.kode], 0) + ' m'}</td>
+  </tr>`).join('');
+document.getElementById('catatan-terdampak').textContent = kena.length
+  ? 'Titik kerusakan dan luas dihitung dalam radius 50 m dari lubang jalan.'
+  : 'Tidak ada pemukiman dalam radius 50 m dari lubang jalan, jadi semua bernilai 0. Lubang terdekat berjarak ' + angka(Math.min(...Object.values(jarak).filter((x) => x != null)), 0) + ' m dari pemukiman.';
 
 const gelap = [...penerangan].sort((a, b) => b.persen_gelap - a.persen_gelap);
 document.querySelector('#tabel-penerangan tbody').innerHTML = gelap.map((p) => `
   <tr><td>${p.nama}</td><td class="text-end">${angka(p.panjang_gelap_m, 0)}</td><td class="text-end">${p.persen_gelap}%</td></tr>`).join('');
 
 const tinggi = ruas.filter((r) => r.kelas === 'Tinggi');
-const segTerparah = segmen.filter((s) => s.kelas === 'Tinggi').slice(0, 4);
+const terbanyak = [...ruas].filter((r) => r.jumlah_lubang > 0).sort((a, b) => b.jumlah_lubang - a.jumlah_lubang).slice(0, 3);
 const tanpaLampu = gelap.filter((p) => p.persen_gelap === 100);
 const kenaBesar = kena.filter((p) => p.persen_terdampak > 50);
 
@@ -65,7 +75,7 @@ document.getElementById('kesimpulan').innerHTML =
 
 const rekomendasi = [
   `Perbaiki lebih dulu ruas prioritas tinggi: ${daftar(tinggi.map((r) => `${r.nama} (${angka(r.skor)})`))}.`,
-  `Mulai dari segmen dengan skor tertinggi: ${daftar(segTerparah.map((s) => `${s.nama_ruas} segmen ${s.urutan} (${s.jumlah_lubang} lubang jalan)`))}.`,
+  `Tambal lubang lebih dulu di ruas dengan lubang jalan terbanyak: ${daftar(terbanyak.map((r) => `${r.nama} (${r.jumlah_lubang} lubang jalan)`))}.`,
 ];
 if (tanpaLampu.length) rekomendasi.push(`Tambah lampu jalan di ${daftar(tanpaLampu.map((p) => `${p.nama} (${angka(p.panjang_gelap_m, 0)} m tanpa penerangan)`))}.`);
 if (kenaBesar.length) rekomendasi.push(`Perhatikan akses pemukiman ${daftar(kenaBesar.map((p) => p.nama))} (lebih dari 50% luas berada dekat kerusakan).`);

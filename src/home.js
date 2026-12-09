@@ -8,12 +8,14 @@ const [titik, ruas, pemukiman] = await Promise.all([
   ambilLayer('pemukiman'),
 ]);
 
-const hitungJenis = (jenis) => titik.features.filter((f) => f.properties.jenis === jenis).length;
+const totalKm = ruas.features.reduce((s, f) => s + Number(f.properties.panjang_m), 0) / 1000;
 
 const stat = {
-  lubang: hitungJenis('Lubang jalan'),
+  titik: titik.features.length,
+  lubang: titik.features.filter((f) => f.properties.jenis === 'Lubang jalan').length,
   ruas: ruas.features.length,
   pemukiman: pemukiman.features.length,
+  km: totalKm.toLocaleString('id-ID', { maximumFractionDigits: 1 }),
 };
 
 document.querySelectorAll('[data-stat]').forEach((el) => {

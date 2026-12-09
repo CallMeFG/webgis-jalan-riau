@@ -29,18 +29,19 @@ Kriteria **kebijakan** tidak dipakai karena tidak ada data kebijakan per ruas. T
 Skor prioritas = 0,524 × kondisi + 0,294 × lalu lintas + 0,182 × tata guna lahan.
 Kelas: **Tinggi** ≥ 0,66 · **Sedang** 0,33 – < 0,66 · **Rendah** < 0,33.
 
-Guna lahan per ruas (perlu dikonfirmasi kelompok): L01 Jl. Riau = perdagangan (ruko); L02–L06 = permukiman.
+Guna lahan per ruas (perlu dikonfirmasi kelompok): L01 Jl. Riau = perdagangan (ruko); L03 Jl. Mutiara, L06 Jl. Haji Guru, L08 Jl. Riau Tampan = permukiman; **L07 Jl. Angkasa = perdagangan** karena deretan kedai kopi dan rumah makan di sepanjang jalan (Google Maps dan catatan survey). L08 dikategorikan permukiman karena tidak ada usaha tercatat dan sekitarnya komplek perumahan. Skor dihitung langsung per ruas, tanpa segmen.
 
-## Hasil sementara (data survey Oktober 2026, jenis titik digabung 2 Des 2026)
+## Hasil sementara (data survey Oktober dan Desember 2026, 5 ruas jalan tanpa segmen)
 
 | Ruas | Lubang jalan | Kerusakan /100 m | Kepadatan | Guna lahan | Skor | Kelas |
 |---|---|---|---|---|---|---|
 | L01 Jl. Riau | 16 | 0,72 | tinggi | perdagangan | 0,96 | Tinggi |
-| L02 Gg. Darul Akbar | 3 | 0,64 | sedang | permukiman | 0,79 | Tinggi |
-| L04 Gg. Sepakat | 3 | 0,63 | sedang | permukiman | 0,78 | Tinggi |
 | L03 Jl. Mutiara | 0 | 0,00 | tinggi | permukiman | 0,48 | Sedang |
 | L06 Jl. Haji Guru | 3 | 0,17 | sedang | permukiman | 0,45 | Sedang |
-| L05 Gg. Geliga | 0 | 0,00 | rendah | permukiman | 0,18 | Rendah |
+| L07 Jl. Angkasa | 0 | 0,00 | tinggi | perdagangan | 0,44 | Sedang |
+| L08 Jl. Riau Tampan | 2 | 0,25 | rendah | permukiman | 0,36 | Sedang |
+
+Catatan: tidak ada ruas berkelas Rendah. Jl. Angkasa tanpa lubang karena baru ditambal pemerintah; Jl. Riau Tampan hanya 2 lubang terekam karena batas jumlah titik survey (data yang ada dipakai apa adanya). Skor L07 akan menjadi 0,48 bila guna lahannya dinilai permukiman, tetap kelas Sedang. Skor L03 dan L07 tidak nol walau tanpa lubang yang tercatat, karena lalu lintas tinggi dan guna lahan ikut dihitung.
 
 ## Analisis pendukung (tidak masuk skor)
 

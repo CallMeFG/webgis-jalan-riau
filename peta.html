@@ -19,50 +19,40 @@
   </nav>
 
   <div class="tata-peta">
-    <!-- PANEL KIRI (fungsional): basemap, layer, filter, parameter analisis -->
+    <!-- ============================================================
+         PANEL KIRI (fungsional): basemap + layer, filter titik, tampilan analisis, parameter
+         ============================================================ -->
     <aside class="panel panel-kiri">
-      <!-- 1. Basemap -->
+      <!-- 1. Basemap + layer ruas/pemukiman -->
       <h2 class="judul-panel">Basemap</h2>
-      <div class="btn-group btn-group-sm w-100 mb-3" role="group">
+      <div class="btn-group btn-group-sm w-100 mb-2" role="group">
         <input type="radio" class="btn-check" name="basemap" id="bm-osm" value="osm" checked>
         <label class="btn btn-outline-secondary" for="bm-osm">OSM</label>
         <input type="radio" class="btn-check" name="basemap" id="bm-satelit" value="satelit">
         <label class="btn btn-outline-secondary" for="bm-satelit">Satelit</label>
       </div>
+      <div class="d-flex gap-3 mb-3 text-nowrap">
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-ruas" checked><label class="form-check-label small" for="lyr-ruas">Ruas jalan</label></div>
+        <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-pemukiman" checked><label class="form-check-label small" for="lyr-pemukiman">Area pemukiman</label></div>
+      </div>
 
-      <!-- 2. Layer (checkbox visibilitas) -->
-      <h2 class="judul-panel">Layer survey</h2>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-titik" checked><label class="form-check-label" for="lyr-titik">Titik infrastruktur</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-ruas"><label class="form-check-label" for="lyr-ruas">Ruas jalan (kondisi survey)</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-pemukiman" checked><label class="form-check-label" for="lyr-pemukiman">Pemukiman</label></div>
-
-      <h2 class="judul-panel mt-3">Layer hasil analisis</h2>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-segmen" checked><label class="form-check-label" for="lyr-segmen">Prioritas segmen 50 m</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-buffer" checked><label class="form-check-label" for="lyr-buffer">Jangkauan lampu (buffer)</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-gelap"><label class="form-check-label" for="lyr-gelap">Ruas tanpa penerangan</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-terdampak"><label class="form-check-label" for="lyr-terdampak">Pemukiman terdampak</label></div>
-      <div class="form-check"><input class="form-check-input" type="checkbox" id="lyr-heatmap"><label class="form-check-label" for="lyr-heatmap">Heatmap kerusakan</label></div>
-
-      <!-- 3. Filter (checkbox + list box) -->
-      <h2 class="judul-panel mt-4">Filter jenis titik</h2>
-      <div id="filter-jenis"></div>
-
-      <label class="judul-panel mt-3 d-block" for="filter-kondisi">Kondisi ruas (survey)</label>
-      <select id="filter-kondisi" class="form-select form-select-sm">
-        <option value="semua">Semua kondisi</option>
-        <option value="bagus">Bagus</option>
-        <option value="sedang">Sedang</option>
-        <option value="rusak">Rusak</option>
-      </select>
-
-      <label class="judul-panel mt-3 d-block" for="filter-kelas">Kelas prioritas segmen</label>
-      <select id="filter-kelas" class="form-select form-select-sm">
-        <option value="semua">Semua kelas</option>
-        <option value="Tinggi">Tinggi</option>
-        <option value="Sedang">Sedang</option>
-        <option value="Rendah">Rendah</option>
-      </select>
+      <!-- 2. Filter titik infrastruktur (checkbox + jumlah data) -->
+      <div class="mt-4 d-flex justify-content-between align-items-baseline">
+        <h2 class="judul-panel mb-0">Titik infrastruktur</h2>
+        <span class="small text-secondary" id="total-titik"></span>
+      </div>
+      <div id="filter-jenis" class="mt-2"></div>
       <p class="small text-secondary mt-1 mb-0" id="info-filter"></p>
+
+      <!-- 3. Tampilan analisis (list box) -->
+      <label class="judul-panel mt-4 d-block" for="pilih-analisis">Tampilan analisis</label>
+      <select id="pilih-analisis" class="form-select form-select-sm">
+        <option value="prioritas">Prioritas perbaikan ruas</option>
+        <option value="penerangan">Penerangan (jangkauan lampu)</option>
+        <option value="dampak">Pemukiman terdampak kerusakan</option>
+        <option value="heatmap">Heatmap lubang jalan</option>
+      </select>
+      <p class="small text-secondary mt-1 mb-0" id="info-analisis"></p>
 
       <!-- 4. Parameter analisis (slider radius) -->
       <h2 class="judul-panel mt-4">Parameter analisis</h2>
@@ -76,6 +66,10 @@
 
     <main class="area-peta">
       <div id="map" class="map"></div>
+      <!-- Panel rincian ruas: melayang di samping sidebar kiri (seperti Google Maps), tinggi sesuai isi -->
+      <aside id="panel-ruas" class="panel-ruas" hidden aria-live="polite">
+        <div id="detail-ruas" class="detail-ruas small"></div>
+      </aside>
       <!-- Popup (pola modul P10/P12) -->
       <div id="popup" class="ol-popup">
         <a href="#" id="popup-closer" class="ol-popup-closer" aria-label="Tutup"></a>
@@ -83,12 +77,17 @@
       </div>
     </main>
 
-    <!-- PANEL KANAN (informasi): sumber data, ringkasan, legenda -->
+    <!-- ============================================================
+         PANEL KANAN (informasi): sumber data, daftar ruas, ringkasan, legenda
+         ============================================================ -->
     <aside class="panel panel-kanan" id="panel-info">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <span id="badge-sumber" class="badge text-bg-secondary">Memuat data…</span>
         <button type="button" class="btn btn-sm btn-outline-secondary py-0" id="tutup-info" title="Sembunyikan panel informasi">⟩</button>
       </div>
+
+      <h2 class="judul-panel">Ruas jalan <span class="fw-normal text-secondary text-lowercase">(klik untuk zoom)</span></h2>
+      <div id="daftar-ruas" class="list-group mb-4"></div>
 
       <h2 class="judul-panel">Ringkasan analisis</h2>
       <div id="ringkasan" class="small"></div>

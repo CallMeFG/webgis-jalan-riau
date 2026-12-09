@@ -9,7 +9,6 @@ const RPC_LAYER = {
   titik_infrastruktur: 'get_titik_infrastruktur',
   ruas_jalan: 'get_ruas_jalan',
   pemukiman: 'get_pemukiman',
-  segmen_jalan: 'get_segmen_jalan',
 };
 
 async function panggilRpc(fungsi, parameter = {}) {

@@ -23,7 +23,7 @@
       <h1 class="h3 fw-bold mb-1">Prioritas Perbaikan Ruas Jalan</h1>
       <span id="badge-sumber" class="badge text-bg-secondary">Memuat data…</span>
     </div>
-    <p class="text-secondary">Weighted scoring dengan bobot Saleh dkk. (2013): kondisi jalan, volume lalu lintas, dan tata guna lahan. Buffer lampu 25 m, buffer dampak kerusakan 50 m.</p>
+    <p class="text-secondary">Weighted scoring dengan bobot AHP: kondisi jalan, volume lalu lintas, dan tata guna lahan. Skor dihitung langsung per ruas jalan. Buffer lampu 25 m, buffer dampak kerusakan 50 m.</p>
 
     <div class="kartu mb-4"><h2 class="h5">Kesimpulan</h2><p id="kesimpulan" class="mb-0">Memuat…</p></div>
 
@@ -43,9 +43,10 @@
       <div class="col-lg-6"><div class="kartu h-100">
         <h2 class="h5">Pemukiman terdampak kerusakan (≤ 50 m)</h2>
         <table class="table table-sm mb-0" id="tabel-terdampak">
-          <thead><tr><th>Pemukiman</th><th class="text-end">Titik kerusakan</th><th class="text-end">Luas terdampak</th></tr></thead>
+          <thead><tr><th>Pemukiman</th><th class="text-end">Titik kerusakan</th><th class="text-end">Luas terdampak</th><th class="text-end">Lubang terdekat</th></tr></thead>
           <tbody></tbody>
         </table>
+        <p class="small text-secondary mt-2 mb-0" id="catatan-terdampak"></p>
       </div></div>
       <div class="col-lg-6"><div class="kartu h-100">
         <h2 class="h5">Ruas di luar jangkauan lampu (25 m)</h2>
@@ -61,11 +62,10 @@
     <div class="kartu">
       <h2 class="h5">Dasar pembobotan</h2>
       <table class="table table-sm" id="tabel-bobot">
-        <thead><tr><th>Kriteria</th><th class="text-end">Bobot jurnal</th><th class="text-end">Bobot dipakai</th><th>Nilai dari data survey</th></tr></thead>
+        <thead><tr><th>Kriteria</th><th class="text-end">Bobot AHP awal</th><th class="text-end">Bobot dipakai</th><th>Nilai dari data survey</th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="small mb-1"><strong>Skor</strong> = 0,524 × kondisi + 0,294 × lalu lintas + 0,182 × guna lahan. Kelas: Tinggi ≥ 0,66 · Sedang 0,33–0,65 · Rendah &lt; 0,33. Kriteria kebijakan (0,133) tidak dipakai karena tidak ada datanya, sehingga tiga bobot lain dinormalisasi ulang.</p>
-      <p class="small text-secondary mb-0">Saleh, S. M., Majid, I. A., &amp; Firdasari. (2013). Penerapan Metode Analytical Hierarchy Process dalam Penentuan Prioritas Penanganan Pemeliharaan Jalan di Kota Banda Aceh. <em>Jurnal Transportasi</em>, 13(2), 75–84.</p>
     </div>
   </main>
 

@@ -18,55 +18,61 @@
     </div>
   </nav>
 
-  <main class="container py-5">
-    <section class="row align-items-center g-5 mb-5">
-      <div class="col-lg-7">
-        <p class="text-uppercase small fw-semibold text-accent mb-2">Proyek Akhir Bengkel SIG · Kelompok 3 · 3 TI B</p>
-        <h1 class="display-6 fw-bold">Pemetaan Kondisi Infrastruktur Jalan dan Prioritas Perbaikan di Kawasan Jalan Riau</h1>
-        <p class="lead text-secondary">WebGIS ini memetakan lubang jalan, lampu, halte, dan rambu hasil survey lapangan, lalu menghitung ruas jalan mana yang paling mendesak diperbaiki.</p>
-        <a class="btn btn-accent btn-lg me-2" href="peta.html">Buka Peta</a>
-        <a class="btn btn-outline-dark btn-lg" href="analisis.html">Lihat Hasil Analisis</a>
-      </div>
-      <div class="col-lg-5">
-        <div class="row g-3" id="statistik">
-          <div class="col-6"><div class="kartu"><div class="angka" data-stat="lubang">–</div><div>titik lubang jalan</div></div></div>
-          <div class="col-6"><div class="kartu"><div class="angka" data-stat="ruas">–</div><div>ruas jalan</div></div></div>
-          <div class="col-12"><div class="kartu"><div class="angka" data-stat="pemukiman">–</div><div>area pemukiman</div></div></div>
+  <header class="beranda-hero">
+    <div class="container py-5">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <p class="text-accent fw-semibold mb-2">Proyek Akhir Bengkel SIG · Kelompok 3 · 3 TI B</p>
+          <h1 class="display-5 fw-bold">Pemetaan Kondisi Infrastruktur Jalan dan Prioritas Perbaikan di Kawasan Jalan Riau</h1>
+          <p class="lead text-secondary">WebGIS ini memetakan lubang jalan, lampu, halte, dan rambu hasil survey lapangan, lalu menghitung ruas jalan mana yang paling mendesak diperbaiki.</p>
+          <a class="btn btn-accent btn-lg me-2" href="peta.html">Buka Peta</a>
+          <a class="btn btn-outline-secondary btn-lg" href="analisis.html">Lihat Hasil Analisis</a>
+        </div>
+        <div class="col-lg-5">
+          <div class="row g-3" id="statistik">
+            <div class="col-6"><div class="kartu"><div class="angka" data-stat="titik">–</div><div>titik survey</div></div></div>
+            <div class="col-6"><div class="kartu"><div class="angka" data-stat="lubang">–</div><div>lubang jalan</div></div></div>
+            <div class="col-6"><div class="kartu"><div class="angka" data-stat="ruas">–</div><div>ruas jalan</div></div></div>
+            <div class="col-6"><div class="kartu"><div class="angka" data-stat="pemukiman">–</div><div>area pemukiman</div></div></div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </header>
 
+  <main class="container py-5">
     <section class="row g-4 mb-5">
-      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Latar Belakang</h2><p class="text-secondary mb-0">Jalan berlubang menurunkan kenyamanan dan meningkatkan risiko kecelakaan, terutama pada malam hari saat penerangan kurang. Survey kelompok di enam ruas Kawasan Jalan Riau mencatat 25 titik lubang jalan dan 11 lampu jalan, sedangkan Jl. Haji Guru (±972 m) tidak memiliki lampu sama sekali. Karena anggaran dan waktu perbaikan terbatas, ruas yang didahulukan perlu ditentukan dengan kriteria yang jelas. WebGIS ini memetakan data survey dan menghitung prioritas perbaikan dengan bobot AHP dari Saleh dkk. (2013).</p></div></div>
-      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Tujuan</h2><ol class="text-secondary mb-0 ps-3"><li>Memetakan titik infrastruktur, ruas jalan, dan pemukiman hasil survey dalam WebGIS yang dapat difilter dengan checkbox dan list box.</li><li>Menentukan kelas prioritas perbaikan (tinggi, sedang, rendah) untuk setiap ruas dan segmen jalan 50 m.</li><li>Menemukan bagian ruas yang berada di luar jangkauan lampu jalan (buffer dan overlay).</li><li>Menemukan pemukiman yang berada dekat titik lubang jalan (buffer dan overlay intersect).</li></ol></div></div>
-      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Lokasi &amp; Waktu Survey</h2><p class="text-secondary mb-0">Kawasan Jalan Riau, Kota Pekanbaru: Jl. Riau, Gg. Darul Akbar, Jl. Mutiara, Gg. Sepakat, Gg. Geliga, Jl. Haji Guru. Survey 1 dan 8 Oktober 2026 dengan Avenza Maps.</p></div></div>
+      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Latar Belakang</h2><p class="text-secondary mb-0">Lubang jalan menurunkan kenyamanan dan menambah risiko kecelakaan, apalagi saat malam dengan penerangan minim. Anggaran perbaikan terbatas, jadi ruas yang didahulukan perlu ditentukan dengan kriteria yang jelas.</p></div></div>
+      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Tujuan</h2><ul class="text-secondary mb-0 ps-3"><li>Memetakan lubang jalan, lampu, halte, dan rambu hasil survey.</li><li>Menentukan kelas prioritas perbaikan tiap ruas.</li><li>Menemukan ruas yang gelap dan pemukiman yang dekat kerusakan.</li></ul></div></div>
+      <div class="col-md-4"><div class="kartu h-100"><h2 class="h5">Lokasi &amp; Waktu Survey</h2><p class="text-secondary mb-0">Kawasan Jalan Riau, Kota Pekanbaru: Jl. Riau, Jl. Mutiara, Jl. Haji Guru, Jl. Angkasa, dan Jl. Riau Tampan (±<span data-stat="km">3,7</span> km). Survey 1 dan 8 Oktober serta 9 Desember 2026 dengan Avenza Maps.</p></div></div>
     </section>
 
     <section class="mb-5">
       <h2 class="h4 mb-3">Fitur</h2>
       <div class="row g-3">
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">8 layer peta</h3><p class="text-secondary small mb-0">3 layer survey (titik infrastruktur, ruas jalan, pemukiman) dan 5 layer hasil analisis (prioritas segmen 50 m, jangkauan lampu, ruas tanpa penerangan, pemukiman terdampak, heatmap kerusakan) yang dapat dinyalakan dan dimatikan satu per satu.</p></div></div>
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">Filter data</h3><p class="text-secondary small mb-0">Checkbox jenis titik (lubang jalan, lampu jalan, halte, rambu) lengkap dengan jumlahnya, serta list box kondisi ruas dan kelas prioritas segmen.</p></div></div>
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">Visualisasi</h3><p class="text-secondary small mb-0">Ikon berbeda untuk tiap jenis titik, warna menurut kondisi dan kelas prioritas, tebal garis menurut kepadatan lalu lintas, peta tematik pemukiman terdampak, dan heatmap kepadatan lubang jalan.</p></div></div>
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">Analisis spasial</h3><p class="text-secondary small mb-0">Buffer, overlay (difference dan intersect), spatial query, pembobotan (weighted scoring), dan kepadatan. Radius lampu dan radius dampak dapat diubah dengan slider, lalu dihitung ulang di basis data.</p></div></div>
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">Interaksi peta</h3><p class="text-secondary small mb-0">Popup atribut beserta foto lapangan dan rincian skor saat fitur diklik, sorotan saat kursor di atas fitur, pilihan peta dasar OpenStreetMap atau citra satelit, dan tombol untuk kembali ke area survey.</p></div></div>
-        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><h3 class="h6">Basis data Supabase</h3><p class="text-secondary small mb-0">Data disimpan di PostgreSQL + PostGIS dan foto di Supabase Storage. Jika Supabase tidak dapat diakses, website otomatis memakai file GeoJSON cadangan, dan penanda sumber data di panel peta berubah warna.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#9A3412"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 20V10M12 20V4M18 20v-7"/></svg></span><h3 class="h6 mt-3">Prioritas tiap ruas</h3><p class="text-secondary small mb-0">Setiap ruas dinilai dari jumlah lubang jalan, kepadatan lalu lintas, dan guna lahan, lalu diberi kelas tinggi, sedang, atau rendah.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#1D4ED8"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span><h3 class="h6 mt-3">Filter titik</h3><p class="text-secondary small mb-0">Pilih jenis titik yang ingin dilihat: lubang jalan, lampu jalan, halte, atau rambu. Jumlahnya selalu tampil.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#0E7490"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/></svg></span><h3 class="h6 mt-3">Klik jalan, peta mendekat</h3><p class="text-secondary small mb-0">Pilih nama ruas, peta langsung zoom ke jalan itu dan rincian skornya muncul di samping panel kiri.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#A16207"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span><h3 class="h6 mt-3">Penerangan jalan</h3><p class="text-secondary small mb-0">Lihat bagian ruas yang tidak terjangkau lampu. Radiusnya bisa digeser dengan slider.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#15803D"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/></svg></span><h3 class="h6 mt-3">Pemukiman dan heatmap</h3><p class="text-secondary small mb-0">Cek pemukiman yang dekat lubang jalan, dan lihat sebaran lubang lewat heatmap.</p></div></div>
+        <div class="col-md-6 col-lg-4"><div class="kartu h-100"><span class="ikon-fitur" style="--w:#7C3AED"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg></span><h3 class="h6 mt-3">Foto dan data cadangan</h3><p class="text-secondary small mb-0">Tiap titik punya foto lapangan. Jika database tidak terjangkau, peta tetap jalan dengan file cadangan.</p></div></div>
       </div>
+    </section>
 
-      <h2 class="h4 mb-3 mt-5">Cara Menggunakan</h2>
-      <ol class="text-secondary">
-        <li>Klik <strong>Buka Peta</strong> atau menu <strong>Peta</strong>, lalu pilih peta dasar OSM atau Satelit di panel kiri.</li>
-        <li>Centang layer yang ingin ditampilkan. Layer <em>Prioritas segmen 50 m</em> menampilkan prioritas perbaikan: merah tinggi, jingga sedang, hijau rendah.</li>
-        <li>Saring tampilan dengan checkbox jenis titik, list box kondisi ruas, atau list box kelas prioritas. Jumlah yang tampil ditulis di bawah filter.</li>
-        <li>Geser slider radius lampu atau radius dampak kerusakan untuk menghitung ulang analisis. Slider hanya aktif jika penanda sumber data berwarna hijau (<em>Data: Supabase</em>).</li>
-        <li>Klik titik, ruas, segmen, atau pemukiman untuk membuka popup berisi atribut, foto, dan skor. Arahkan kursor ke objek untuk menyorotnya.</li>
-        <li>Baca ringkasan analisis dan legenda di panel kanan. Sembunyikan panel dengan tombol ⟩ dan tampilkan lagi dengan tombol ℹ di peta. Tombol ⌖ mengembalikan peta ke area survey.</li>
-        <li>Buka halaman <strong>Hasil Analisis</strong> untuk melihat peringkat ruas, pemukiman terdampak, ruas tanpa penerangan, kesimpulan, dan rekomendasi penanganan.</li>
+    <section class="mb-2">
+      <h2 class="h4 mb-3">Cara Menggunakan</h2>
+      <ol class="daftar-langkah">
+        <li class="langkah"><span class="langkah-no">1</span><div><strong>Buka peta</strong><div class="text-secondary small">Pilih menu Peta, lalu pilih basemap OSM atau Satelit.</div></div></li>
+        <li class="langkah"><span class="langkah-no">2</span><div><strong>Pilih tampilan analisis</strong><div class="text-secondary small">Prioritas, penerangan, pemukiman, atau heatmap dari satu list box.</div></div></li>
+        <li class="langkah"><span class="langkah-no">3</span><div><strong>Saring yang ingin dilihat</strong><div class="text-secondary small">Centang jenis titik, ruas, dan pemukiman. Geser slider radius untuk menghitung ulang.</div></div></li>
+        <li class="langkah"><span class="langkah-no">4</span><div><strong>Klik nama ruas</strong><div class="text-secondary small">Pilih nama ruas di panel kanan atau klik garisnya di peta. Peta mendekat dan rincian skornya tampil.</div></div></li>
+        <li class="langkah"><span class="langkah-no">5</span><div><strong>Baca hasilnya</strong><div class="text-secondary small">Buka Hasil Analisis untuk peringkat ruas dan rekomendasi penanganan.</div></div></li>
       </ol>
+      <a class="btn btn-accent mt-2" href="peta.html">Buka Peta</a>
     </section>
   </main>
 
-  <footer class="bg-dark text-light py-4">
+  <footer class="beranda-footer py-4">
     <div class="container d-flex flex-wrap justify-content-between gap-4">
       <div>
         <strong>Tim Kelompok 3</strong><br>

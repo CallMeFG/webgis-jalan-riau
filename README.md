@@ -34,7 +34,7 @@ webgis-jalan-riau/
 │  ├─ lib/gaya.js                         simbol & warna layer
 │  └─ style.css
 ├─ public/
-│  ├─ data/      titik_infrastruktur, ruas_jalan, pemukiman, segmen_jalan (.geojson)
+│  ├─ data/      titik_infrastruktur, ruas_jalan, pemukiman (.geojson)
 │  │  └─ analisis/  hasil analisis radius bawaan (cadangan bila Supabase gagal)
 │  ├─ foto/      foto survey, nama = kode titik (P01.jpg ...)
 │  └─ icon/      ikon titik per jenis (.svg)
